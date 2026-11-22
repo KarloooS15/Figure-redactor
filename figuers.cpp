@@ -6,6 +6,7 @@
 #include <QPainterPath>
 #include <QPainterPathStroker>
 #include <QPen>
+#include <cmath>
 
 Object* ObjectFactory::createObject(const QString& code) const{
     if (code == "Rectangle"){
@@ -40,7 +41,7 @@ static bool loadSize(QTextStream& stream, Object& object){
     int red, green, blue, alpha;
     stream >> x >> y >> width >> height >> red >> green >> blue >> alpha;
     stream.readLine();
-    if (width < 0 || height < 0 || red < 0 || red > 255 || green < 0 || green > 255 || blue < 0 || blue > 255 || alpha < 0 || alpha > 255){
+    if (stream.status() != QTextStream::Ok || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(width) || !std::isfinite(height) || width < 0 || height < 0 || red < 0 || red > 255 || green < 0 || green > 255 || blue < 0 || blue > 255 || alpha < 0 || alpha > 255){
         return false;
     }
     object.setSize(QRectF(x, y, width, height));

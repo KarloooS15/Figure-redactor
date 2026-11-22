@@ -4,6 +4,7 @@
 #include <QRectF>
 #include <QString>
 #include <QTextStream>
+#include <vector>
 
 class QPainter;
 class Factory;
@@ -27,6 +28,7 @@ public:
     virtual ~Object() = default;
 
     virtual void draw(QPainter& painter) const = 0;
+    virtual void collectObjects(std::vector<Object*>& collected_objects);
     virtual QString getType() const = 0;
     virtual void save(QTextStream& stream) const = 0;
     virtual bool load(QTextStream& stream, const Factory& factory) = 0;
@@ -42,6 +44,7 @@ public:
     }
     virtual bool move(int d_width, int d_height, const QRectF& borders);
     virtual bool resize(int d_width, int d_height, const QRectF& borders);
+    virtual bool canResize(int d_width, int d_height, const QRectF& borders) const;
     virtual bool pointResize(ResizePoint point, const QPointF& d, const QRectF& borders);
     virtual bool haveConstraint() const{
         return false;

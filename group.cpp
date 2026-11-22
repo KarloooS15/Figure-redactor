@@ -14,6 +14,13 @@ Group::~Group(){
     }
 }
 
+void Group::collectObjects(std::vector<Object*>& collected_objects){
+    Object::collectObjects(collected_objects);
+    for (Object* object: objects){
+        object->collectObjects(collected_objects);
+    }
+}
+
 void Group::updateBorders(){
     if (objects.empty()){
         size = {};
@@ -52,16 +59,25 @@ bool Group::move(int d_x, int d_y, const QRectF& borders){
 }
 
 bool Group::resize(int d_width, int d_height, const QRectF& borders){
-    const QRectF new_size = getResizedObject(d_width, d_height);
-    if (new_size.width() < minimum_size || new_size.height() < minimum_size || borderCrossed(new_size, borders)){
+    if (!canResize(d_width, d_height, borders)){
         return false;
     }
     for (Object* object: objects){
-        if (!object->resize(d_width, d_height, borders)){
+        object->resize(d_width, d_height, borders);
+    }
+    updateBorders();
+    return true;
+}
+
+bool Group::canResize(int d_width, int d_height, const QRectF& borders) const{
+    if (!Object::canResize(d_width, d_height, borders)){
+        return false;
+    }
+    for (const Object* object: objects){
+        if (!object->canResize(d_width, d_height, borders)){
             return false;
         }
     }
-    updateBorders();
     return true;
 }
 

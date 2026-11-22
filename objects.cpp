@@ -7,6 +7,10 @@ Object::Object(const QRectF& size, const QColor& color):
     size(size), color(color)
 {}
 
+void Object::collectObjects(std::vector<Object*>& collected_objects){
+    collected_objects.push_back(this);
+}
+
 void Object::drawSelect(QPainter& painter) const{
     if (!flag_select){
         return;
@@ -53,12 +57,16 @@ QRectF Object::getResizedObject(int d_width, int d_height) const{
 }
 
 bool Object::resize(int d_width, int d_height, const QRectF& borders){
-    QRectF new_size = getResizedObject(d_width, d_height);
-    if (new_size.width() < minimum_size || new_size.height() < minimum_size || borderCrossed(new_size, borders)){
+    if (!canResize(d_width, d_height, borders)){
         return false;
     }
-    size = new_size;
+    size = getResizedObject(d_width, d_height);
     return true;
+}
+
+bool Object::canResize(int d_width, int d_height, const QRectF& borders) const{
+    const QRectF new_size = getResizedObject(d_width, d_height);
+    return new_size.width() >= minimum_size && new_size.height() >= minimum_size && !borderCrossed(new_size, borders);
 }
 
 bool Object::pointResize(ResizePoint point, const QPointF& d, const QRectF& borders){

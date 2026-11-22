@@ -76,4 +76,3 @@ public:
     void save(QTextStream& stream) const override;
     bool load(QTextStream& stream, const Factory& factory) override;
 };
-

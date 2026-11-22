@@ -10,7 +10,10 @@ private:
     void updateBorders();
 public:
     Group();
+    Group(const Group&) = delete;
+    Group& operator=(const Group&) = delete;
     ~Group() override;
+    void collectObjects(std::vector<Object*>& collected_objects) override;
     QString getType() const override{
         return "Group";
     }
@@ -21,6 +24,7 @@ public:
 
     bool move(int d_x, int d_y, const QRectF& borders) override;
     bool resize(int d_width, int d_height, const QRectF& borders) override;
+    bool canResize(int d_width, int d_height, const QRectF& borders) const override;
 
     void setSize(const QRectF& new_size) override;
     void setColor(const QColor& new_color) override;
