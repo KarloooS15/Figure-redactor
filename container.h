@@ -4,6 +4,7 @@
 #include <QRectF>
 #include <QString>
 #include <vector>
+#include <memory>
 
 using namespace std;
 
@@ -20,7 +21,11 @@ public:
     Container& operator=(const Container&) = delete;
     ~Container();
 
-    void SetAllBorders(const QRectF& borders);
+    void swapContainer(Container& other_container);
+    std::unique_ptr<Object> getObject(int index);
+    void insertObject(int index, std::unique_ptr<Object> object);
+
+    static QRectF setRectBorders(QRectF size, const QRectF& borders);
     void addObject(Object* object, const QRectF& borders);
     Object* getClickedObjects(const QPointF& point) const;
     vector<Object*> getSelectedObjects() const;
@@ -29,14 +34,11 @@ public:
     void selectElement(Object* object);
     void deleteSelection();
     void selectAllElements();
-    void deleteObjects();
 
     void moveObjects(int d_x, int d_y, const QRectF& borders);
     void resizeObjects(int d_width, int d_height, const QRectF& borders);
     void setSelectColor(const QColor& select_color);
 
-    bool makeGroup();
-    bool deleteSelectedGroups();
     bool saveContainter(const QString& file_name) const;
     bool loadContainer(const QString& file_name, const Factory& factory);
 

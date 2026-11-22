@@ -1,8 +1,9 @@
 #include "container.h"
-#include "figures.h"
 #include "factory.h"
+#include "objects.h"
 #include "group.h"
 #include <algorithm>
+#include <utility>
 #include <QFile>
 #include <QTextStream>
 #include <QIODevice>
@@ -19,7 +20,24 @@ Container::~Container(){
     }
 }
 
-static void setRectBorders(QRectF& size, const QRectF& borders){
+void Container::swapContainer(Container& other_container){
+    container.swap(other_container.container);
+    std::swap(defaultColor, other_container.getDefaultColor());
+}
+
+std::unique_ptr<Object> Container::getObject(int index){
+    auto it = container.begin() + index;
+    std::unique_ptr<Object> object(*it);
+    container.erase(it);
+    return object;
+}
+
+void Container::insertObject(int index, std::unique_ptr<Object> object){
+    container.insert(container.begin() + index, object.get());
+    object.release();
+}
+
+static QRectF setRectBorders(QRectF& size, const QRectF& borders){
     double k = 1.0;
     if (size.width() > borders.width()){
         k = std::min(k, borders.width()/size.width());
@@ -32,21 +50,12 @@ static void setRectBorders(QRectF& size, const QRectF& borders){
     qreal new_x = std::max(borders.left(), std::min(size.x(), borders.right() - size.width()));
     qreal new_y = std::max(borders.top(), std::min(size.y(), borders.bottom() - size.height()));
     size.moveTopLeft(QPointF(new_x, new_y));
+    return size;
 }
 
 void Container::addObject(Object* object, const QRectF& borders){
-    QRectF size = object->getSize();
-    setRectBorders(size, borders);
-    object->setSize(size);
-    container.push_back(std::move(object));
-}
-
-void Container::SetAllBorders(const QRectF& borders){
-    for (Object* obj: container){
-        QRectF size = obj->getSize();
-        setRectBorders(size, borders);
-        obj->setSize(size);
-    }
+    object->setSize(setRectBorders(object->getSize(), borders));
+    container.push_back(object);
 }
 
 Object* Container::getClickedObjects(const QPointF& point) const{
@@ -94,17 +103,6 @@ void Container::selectAllElements(){
     }
 }
 
-void Container::deleteObjects(){
-    for (auto i = container.begin(); i != container.end();){
-        if ((*i)->getSelect()){
-            delete *i;
-            i = container.erase(i);
-        } else {
-            ++i;
-        }
-    }
-}
-
 void Container::moveObjects(int d_x, int d_y, const QRectF& borders){
     for (Object* obj: container){
         if (obj->getSelect()){
@@ -129,58 +127,13 @@ void Container::setSelectColor(const QColor& select_color){
     }
 }
 
-bool Container::makeGroup(){
-    int selected_cnt = 0;
-    for (Object* object: container){
-        if (object->getSelect()){
-            ++selected_cnt;
-        }
-    }
-    if (selected_cnt < 2){
-        return false;
-    }
-    auto* new_group = new Group();
-    std::vector<Object*> not_selected_objects;
-    not_selected_objects.reserve(container.size() - selected_cnt);
-    for (Object* object: container){
-        if (object->getSelect()){
-            new_group->addObject(object);
-        } else {
-            not_selected_objects.push_back(object);
-        }
-    }
-    container = std::move(not_selected_objects);
-    new_group->setSelect(true);
-    container.push_back(new_group);
-    return true;
-}
-
-bool Container::deleteSelectedGroups(){
-    for (auto i = container.begin(); i != container.end();){
-        auto* group = dynamic_cast<Group*>(*i);
-        if (!group || !group->getSelect()){
-            ++i;
-            continue;
-        }
-        std::vector<Object*> deleted_group = group->releaseObjects();
-        i = container.erase(i);
-        delete group;
-        for (Object* object: deleted_group){
-            object->setSelect(true);
-            i = container.insert(i, object);
-            ++i;
-        }
-    }
-    return true;
-}
-
 bool Container::saveContainter(const QString& file_name) const{
     QFile file(file_name);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)){
         return false;
     }
     QTextStream stream(&file);
-    stream << "Laba_6\n" << container.size() << "\n";
+    stream << "Laba_7\n" << container.size() << "\n";
     for (const Object* object: container){
         object->save(stream);
     }
