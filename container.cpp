@@ -1,7 +1,6 @@
 #include "container.h"
 #include "factory.h"
 #include "objects.h"
-#include "group.h"
 #include <algorithm>
 #include <utility>
 #include <QFile>
@@ -22,7 +21,9 @@ Container::~Container(){
 
 void Container::swapContainer(Container& other_container){
     container.swap(other_container.container);
-    std::swap(defaultColor, other_container.getDefaultColor());
+    const QColor oldDefaultColor = defaultColor;
+    defaultColor = other_container.defaultColor;
+    other_container.defaultColor = oldDefaultColor;
 }
 
 std::unique_ptr<Object> Container::getObject(int index){
@@ -37,7 +38,7 @@ void Container::insertObject(int index, std::unique_ptr<Object> object){
     object.release();
 }
 
-static QRectF setRectBorders(QRectF& size, const QRectF& borders){
+QRectF Container::setRectBorder(QRectF size, const QRectF& borders){
     double k = 1.0;
     if (size.width() > borders.width()){
         k = std::min(k, borders.width()/size.width());
@@ -54,8 +55,21 @@ static QRectF setRectBorders(QRectF& size, const QRectF& borders){
 }
 
 void Container::addObject(Object* object, const QRectF& borders){
-    object->setSize(setRectBorders(object->getSize(), borders));
+    object->setSize(setRectBorder(object->getSize(), borders));
     container.push_back(object);
+}
+
+bool Container::setToBorders(const QRectF& borders){
+    bool change_flag = false;
+    for (Object* object: container){
+        const QRectF current_size = object->getSize();
+        const QRectF new_size = setRectBorder(current_size, borders);
+        if (new_size != current_size){
+            object->setSize(new_size);
+            change_flag = true;
+        }
+    }
+    return change_flag;
 }
 
 Object* Container::getClickedObjects(const QPointF& point) const{
@@ -103,12 +117,14 @@ void Container::selectAllElements(){
     }
 }
 
-void Container::moveObjects(int d_x, int d_y, const QRectF& borders){
+bool Container::moveObjects(int d_x, int d_y, const QRectF& borders){
+    bool move_flag = false;
     for (Object* obj: container){
-        if (obj->getSelect()){
-            obj->move(d_x, d_y, borders);
+        if (obj->getSelect() && obj->move(d_x, d_y, borders)){
+            move_flag = true;
         }
     }
+    return move_flag;
 }
 
 void Container::resizeObjects(int d_width, int d_height, const QRectF& borders){
@@ -150,7 +166,8 @@ bool Container::loadContainer(const QString& file_name, const Factory& factory){
         return false;
     }
     QTextStream stream(&file);
-    if (stream.readLine().trimmed() != "Laba_6"){
+    const QString file_title = stream.readLine().trimmed();
+    if (file_title != "Laba_7" && file_title != "Laba_6"){
         return false;
     }
     bool flag = false;

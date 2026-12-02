@@ -15,6 +15,7 @@ class Container{
 private:
     vector<Object*> container;
     QColor defaultColor;
+    static QRectF setRectBorder(QRectF size, const QRectF& borders);
 public:
     Container();
     Container(const Container&) = delete;
@@ -25,8 +26,8 @@ public:
     std::unique_ptr<Object> getObject(int index);
     void insertObject(int index, std::unique_ptr<Object> object);
 
-    static QRectF setRectBorders(QRectF size, const QRectF& borders);
     void addObject(Object* object, const QRectF& borders);
+    bool setToBorders(const QRectF& borders);
     Object* getClickedObjects(const QPointF& point) const;
     vector<Object*> getSelectedObjects() const;
 
@@ -35,7 +36,7 @@ public:
     void deleteSelection();
     void selectAllElements();
 
-    void moveObjects(int d_x, int d_y, const QRectF& borders);
+    bool moveObjects(int d_x, int d_y, const QRectF& borders);
     void resizeObjects(int d_width, int d_height, const QRectF& borders);
     void setSelectColor(const QColor& select_color);
 

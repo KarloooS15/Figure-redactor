@@ -82,14 +82,14 @@ bool Group::canResize(int d_width, int d_height, const QRectF& borders) const{
 }
 
 void Group::setSize(const QRectF& new_size){
-    if (objects.empty() || size.width() == 0 || size.height() == 0){
+    if (objects.empty()){
         size = new_size;
         return;
     }
 
     const QRectF old_size = size;
-    const qreal k_x = new_size.width() / old_size.width();
-    const qreal k_y = new_size.height() / old_size.height();
+    const qreal k_x = old_size.width() > 0? new_size.width() / old_size.width(): 1;
+    const qreal k_y = old_size.height() > 0? new_size.height() / old_size.height(): 1;
     for (Object* object: objects){
         const QRectF object_size = object->getSize();
         const QRectF new_object_size(new_size.left() + (object_size.left()-old_size.left()) * k_x,

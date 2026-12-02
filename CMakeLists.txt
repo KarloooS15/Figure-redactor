@@ -35,6 +35,48 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         container.cpp
         paintbox.h
         paintbox.cpp
+        command.h
+        setcolor.h
+        history.h
+        setcolor.cpp
+        history.cpp
+        createobject.h
+        createobject.cpp
+        deleteobjects.h
+        deleteobjects.cpp
+        mouse.h
+        mouse.cpp
+        mousemove.h
+        mouseresize.h
+        mousemove.cpp
+        mouseresize.cpp
+        setborders.h
+        setborders.cpp
+
+
+        makegroup.h
+        tools.h
+
+        load.h
+
+        move.h
+        move.cpp
+        resize.h
+        resize.cpp
+        save.h
+        save.cpp
+        selectcollect.h
+        selectcollect.cpp
+        select.h
+        select.cpp
+        ungroup.h
+        ungroup.cpp
+        createcommand.h
+        createcommand.cpp
+        sizecollect.h
+        sizecollect.cpp
+        load.cpp
+        makegroup.cpp
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET Laba_7 APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

@@ -1,33 +1,49 @@
 #include "mainwindow.h"
+#include "setcolor.h"
+#include "history.h"
+#include "deleteobjects.h"
+#include "makegroup.h"
+#include "load.h"
+#include "save.h"
+#include "select.h"
+#include "ungroup.h"
 #include "container.h"
+#include "figures.h"
+#include "paintbox.h"
 #include "./ui_mainwindow.h"
 #include <QAction>
 #include <QActionGroup>
 #include <QColorDialog>
+#include <QDockWidget>
+#include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
 #include <QStatusBar>
+#include <QStyle>
 #include <QToolBar>
 #include <QFileDialog>
-#include <QMessageBox>
 #include <QKeySequence>
+#include <utility>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
+    , state(std::make_unique<Container>())
+    , factory(std::make_unique<ObjectFactory>())
+    , command_history(std::make_unique<History>())
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
     setWindowTitle("Laba 7");
-    storage = new Container();
-    widget = new PaintBox(storage, this);
+    widget = new PaintBox(*state, *factory, *command_history, this);
     setCentralWidget(widget);
 
     createActions();
+    createHistory();
     createToolBar();
     createMenu();
 }
 
-QAction* MainWindow::makeAction(const QString& text, Tool tool){
+QAction* MainWindow::makeAction(const QString& text, Tools tool){
     QAction* action = new QAction(text, this);
     action->setCheckable(true);
     tool_group->addAction(action);
@@ -41,12 +57,12 @@ QAction* MainWindow::makeAction(const QString& text, Tool tool){
 void MainWindow::createActions(){
     tool_group = new QActionGroup(this);
     tool_group->setExclusive(true);
-    action_choose = makeAction("Выбор объектов", Tool::Choose);
-    action_rectangle = makeAction("Прямоугольник", Tool::Rectangle);
-    action_square = makeAction("Квадрат", Tool::Square);
-    action_ellipse = makeAction("Эллипс", Tool::Ellipse);
-    action_circle = makeAction("Круг", Tool::Circle);
-    action_line = makeAction("Отрезок", Tool::Line);
+    action_choose = makeAction("Выбор объектов", Tools::Choose);
+    action_rectangle = makeAction("Прямоугольник", Tools::Rectangle);
+    action_square = makeAction("Квадрат", Tools::Square);
+    action_ellipse = makeAction("Эллипс", Tools::Ellipse);
+    action_circle = makeAction("Круг", Tools::Circle);
+    action_line = makeAction("Отрезок", Tools::Line);
     action_choose->setChecked(true);
 
     action_setColor = new QAction("Цвет", this);
@@ -54,7 +70,7 @@ void MainWindow::createActions(){
 
     action_delete = new QAction("Удалить выделенные объекты", this);
     action_delete->setShortcut(Qt::Key_Delete);
-    connect(action_delete, &QAction::triggered, this, &MainWindow::deleteSelected);
+    connect(action_delete, &QAction::triggered, this, &MainWindow::deleteSelectedObjects);
 
     action_select_all = new QAction("Выделить все объекты", this);
     action_select_all->setShortcut(QKeySequence::SelectAll);
@@ -62,11 +78,11 @@ void MainWindow::createActions(){
 
     action_make_group = new QAction("Новая группа", this);
     action_make_group->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_G));
-    connect(action_make_group, &QAction::triggered, this, &MainWindow::makeNewGroup);
+    connect(action_make_group, &QAction::triggered, this, &MainWindow::makeObjectGroup);
 
     action_delete_groups = new QAction("Удалить выделенные группы", this);
     action_delete_groups->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_G));
-    connect(action_delete_groups, &QAction::triggered, this, &MainWindow::deleteGroups);
+    connect(action_delete_groups, &QAction::triggered, this, &MainWindow::deleteObjectGroup);
 
     action_save = new QAction("Сохранить проект", this);
     action_save->setShortcut(QKeySequence::Save);
@@ -75,6 +91,11 @@ void MainWindow::createActions(){
     action_load = new QAction("Загрузить проект", this);
     action_load->setShortcut(QKeySequence::Open);
     connect(action_load, &QAction::triggered, this, &MainWindow::loadProject);
+
+    action_undo = new QAction(style()->standardIcon(QStyle::SP_ArrowBack), "Отмена", this);
+    action_undo->setShortcut(QKeySequence::Undo);
+    action_undo->setEnabled(false);
+    connect(action_undo, &QAction::triggered, command_history.get(), &History::unexecute);
 
     action_quit = new QAction("Выход", this);
     action_quit->setShortcut(QKeySequence::Quit);
@@ -85,6 +106,7 @@ void MainWindow::createToolBar(){
     QToolBar* tool_bar = addToolBar("Функции");
     tool_bar->setMovable(false);
 
+    tool_bar->addAction(action_undo);
     tool_bar->addAction(action_choose);
     tool_bar->addAction(action_rectangle);
     tool_bar->addAction(action_square);
@@ -113,6 +135,8 @@ void MainWindow::createMenu(){
 
     QMenu* menu_edit = menuBar()->addMenu("Редактирование");
 
+    menu_edit->addAction(action_undo);
+    menu_edit->addAction(action_history);
     menu_edit->addAction(action_setColor);
     menu_edit->addAction(action_delete);
     menu_edit->addAction(action_select_all);
@@ -125,37 +149,56 @@ void MainWindow::createMenu(){
 }
 
 void MainWindow::chooseColor(){
-    QColor color = QColorDialog::getColor(storage->getDefaultColor(), this, "Цвет");
+    QColor color = QColorDialog::getColor(state->getDefaultColor(), this, "Цвет");
     if (!color.isValid()){
         return;
     }
-    storage->setDefaultColor(color);
-    storage->setSelectColor(color);
-    widget->update();
+    startCommand(std::make_unique<SetColorCommand>(*state, color));
 }
 
-void MainWindow::deleteSelected(){
-    storage->deleteObjects();
-    widget->update();
+void MainWindow::deleteSelectedObjects(){
+    startCommand(std::make_unique<DeleteObjects>(*state));
 }
 
 void MainWindow::selectAllObjects(){
-    storage->selectAllElements();
-    widget->update();
+    startCommand(std::make_unique<Select>(*state, Option::SelectAll));
 }
 
-void MainWindow::makeNewGroup(){
-    if (!storage->makeGroup()){
-        statusBar()->showMessage("Выделите не менее 2 объектов", 3000);
-    }
-    widget->update();
+void MainWindow::makeObjectGroup(){
+    startCommand(std::make_unique<MakeGroup>(*state), QStringLiteral("Выделите не менее 2 объектов"));
 }
 
-void MainWindow::deleteGroups(){
-    if (!storage->deleteSelectedGroups()){
-        statusBar()->showMessage("Выделите группу для разгруппировки", 3000);
+void MainWindow::deleteObjectGroup(){
+startCommand(std::make_unique<Ungroup>(*state), QStringLiteral("Выделите группу"));
+}
+
+void MainWindow::createHistory(){
+    auto* history_widget = new QDockWidget("История команд", this);
+    history_widget->setObjectName(QStringLiteral("command history"));
+    history_widget->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+    command_history_widget = new QListWidget(history_widget);
+    command_history_widget->setSelectionMode(QAbstractItemView::NoSelection);
+    command_history_widget->setFocusPolicy(Qt::NoFocus);
+    command_history_widget->setWordWrap(true);
+    history_widget->setWidget(command_history_widget);
+    addDockWidget(Qt::LeftDockWidgetArea, history_widget);
+    resizeDocks({history_widget}, {200}, Qt::Horizontal);
+    action_history = history_widget->toggleViewAction();
+
+    connect(command_history.get(), &History::historyChanged, this, [this]{
+        action_undo->setEnabled(command_history->canUnexecute());
+        command_history_widget->clear();
+        command_history_widget->addItems(command_history->getCommandNames());
+        command_history_widget->scrollToBottom();
+    });
+}
+
+bool MainWindow::startCommand(std::unique_ptr<Command> command, const QString& fail_message){
+    const bool execute_flag = command_history->execute(std::move(command));
+    if (!execute_flag && !fail_message.isEmpty()){
+        statusBar()->showMessage(fail_message, 3000);
     }
-    widget->update();
+    return execute_flag;
 }
 
 void MainWindow::saveProject(){
@@ -163,9 +206,7 @@ void MainWindow::saveProject(){
     if (file_name.isEmpty()){
         return;
     }
-    if (!storage->saveContainter(file_name)){
-        statusBar()->showMessage("Файл не сохранён", 3000);
-    } else {
+    if (startCommand(std::make_unique<Save>(*state, file_name), "Файл не сохранён")){
         statusBar()->showMessage("Файл сохранён: " + file_name, 3000);
     }
 }
@@ -175,16 +216,14 @@ void MainWindow::loadProject(){
     if (file_name.isEmpty()){
         return;
     }
-    if (!storage->loadContainer(file_name, factory)){
-        statusBar()->showMessage("Файл не загружен", 3000);
-    } else {
-        widget->update();
+    if (startCommand(std::make_unique<Load>(*state, *factory, file_name, widget->getBorders()), "Файл не загружен")){
         statusBar()->showMessage("Файл загружен: " + file_name, 3000);
     }
 }
 
 MainWindow::~MainWindow()
 {
-    delete storage;
+    delete takeCentralWidget();
+    command_history.reset();
     delete ui;
 }

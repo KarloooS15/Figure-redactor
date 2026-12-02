@@ -1,11 +1,16 @@
 #pragma once
 #include <QMainWindow>
-#include "paintbox.h"
-#include "figures.h"
+#include <memory>
 
+class Command;
+class History;
 class Container;
+class Factory;
+class PaintBox;
 class QAction;
 class QActionGroup;
+class QListWidget;
+enum class Tools;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -23,23 +28,27 @@ public:
 
 private slots:
     void chooseColor();
-    void deleteSelected();
+    void deleteSelectedObjects();
     void selectAllObjects();
+    void makeObjectGroup();
+    void deleteObjectGroup();
     void saveProject();
     void loadProject();
-    void makeNewGroup();
-    void deleteGroups();
 
 private:
     void createActions();
     void createToolBar();
     void createMenu();
+    void createHistory();
+    bool startCommand(std::unique_ptr<Command> command, const QString& fail_message = {});
 
-    Container* storage = nullptr;
+    std::unique_ptr<Container> state;
+    std::unique_ptr<Factory> factory;
+    std::unique_ptr<History> command_history;
     PaintBox* widget = nullptr;
-    ObjectFactory factory;
+    QListWidget* command_history_widget = nullptr;
 
-    QAction* makeAction(const QString& text, Tool tool);
+    QAction* makeAction(const QString& text, Tools tool);
     QActionGroup* tool_group = nullptr;
     QAction* action_choose = nullptr;
     QAction* action_line = nullptr;
@@ -55,6 +64,8 @@ private:
     QAction* action_delete_groups = nullptr;
     QAction* action_save = nullptr;
     QAction* action_load = nullptr;
+    QAction* action_undo = nullptr;
+    QAction* action_history = nullptr;
 
     Ui::MainWindow *ui;
 };
