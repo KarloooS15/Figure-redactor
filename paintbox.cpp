@@ -1,7 +1,7 @@
 #include "paintbox.h"
 #include "createcommand.h"
-#include "command.h"
-#include "history.h"
+#include "commands/command.h"
+#include "commands/history.h"
 #include "container.h"
 #include "objects.h"
 #include <QKeyEvent>

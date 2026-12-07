@@ -1,14 +1,13 @@
-#include "createcommand.h"
+#include "commands/createobject.h"
 #include "tools.h"
 #include "container.h"
 #include "objects.h"
-#include "createobject.h"
-#include "mousemove.h"
-#include "mouseresize.h"
-#include "setborders.h"
-#include "move.h"
-#include "resize.h"
-#include "select.h"
+#include "commands/mousemove.h"
+#include "commands/mouseresize.h"
+#include "commands/setborders.h"
+#include "commands/move.h"
+#include "commands/resize.h"
+#include "commands/select.h"
 
 namespace{
     struct FigureTool{
