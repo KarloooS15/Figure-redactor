@@ -32,6 +32,21 @@ set(PROJECT_SOURCES
         tools.h
         createcommand.h
         createcommand.cpp
+        arrow.h
+        arrow.cpp
+        geometryobject.h
+        geometryobject.cpp
+        movecollector.h
+        movecollector.cpp
+        observer.h
+        statebuffer.h
+        statebuffer.cpp
+        stateindex.h
+        stateindex.cpp
+        stateoperator.h
+        stateoperator.cpp
+        tree.h
+        tree.cpp
         commands/command.h
         commands/history.h
         commands/history.cpp

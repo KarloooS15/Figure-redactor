@@ -3,13 +3,25 @@
 #include <memory>
 
 Object* Factory::readObject(QTextStream& stream) const{
-    const QString code = stream.readLine().trimmed();
-    std::unique_ptr<Object> object(createObject(code));
+    const auto code = stream.readLine().simplified().split(' ');
+    if (code.isEmpty() || code.size() > 2){
+        return nullptr;
+    }
+    std::unique_ptr<Object> object(createObject(code.front()));
     if (!object || !object->load(stream, *this)){
         return nullptr;
     }
-    const QRectF borders = object->getSize();
-    if (borders.left() < 0 || borders.top() < 0 || !std::isfinite(borders.right()) || !std::isfinite(borders.bottom())){
+    if (code.size() == 2){
+        const QUuid id(code[1]);
+        if (id.isNull()){
+            return nullptr;
+        }
+        object->setId(id);
+    } else if (object->getArrowPoints()){
+        return nullptr;
+    }
+    const QRectF object_size = object->getSize();
+    if (object_size.left() < 0 || object_size.top() < 0 || !std::isfinite(object_size.right()) || !std::isfinite(object_size.bottom())){
         return nullptr;
     }
     return object.release();

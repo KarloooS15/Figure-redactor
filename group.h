@@ -1,10 +1,10 @@
 #pragma once
-#include "objects.h"
+#include "geometryobject.h"
 #include <vector>
 
 class Factory;
 
-class Group: public Object{
+class Group: public GeometryObject{
 private:
     std::vector<Object*> objects;
     void updateBorders();
@@ -13,16 +13,18 @@ public:
     Group(const Group&) = delete;
     Group& operator=(const Group&) = delete;
     ~Group() override;
-    void collectObjects(std::vector<Object*>& collected_objects) override;
     QString getType() const override{
         return "Group";
     }
+    QString getName() const override{ 
+        return QStringLiteral("Группа"); 
+    }
+    QColor getColor() const override;
     void draw(QPainter& painter) const override;
 
     void save(QTextStream& stream) const override;
     bool load(QTextStream& stream, const Factory& factory) override;
 
-    bool move(int d_x, int d_y, const QRectF& borders) override;
     bool resize(int d_width, int d_height, const QRectF& borders) override;
     bool canResize(int d_width, int d_height, const QRectF& borders) const override;
 
@@ -30,7 +32,7 @@ public:
     void setColor(const QColor& new_color) override;
     void addObject(Object* object);
     std::vector<Object*> releaseObjects();
-    const std::vector<Object*>& getObjects() const{
+    const std::vector<Object*>& getChildrens() const{
         return objects;
     }
 };

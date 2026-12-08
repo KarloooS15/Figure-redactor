@@ -7,8 +7,20 @@ Object::Object(const QRectF& size, const QColor& color):
     size(size), color(color)
 {}
 
+void Object::saveCode(QTextStream& stream) const{
+    stream << getType() << ' ' << getId().toString(QUuid::WithoutBraces) << '\n';
+}
+
+const std::vector<Object*>& Object::getChildrens() const{
+    static const std::vector<Object*> childrens;
+    return childrens;
+}
+
 void Object::collectObjects(std::vector<Object*>& collected_objects){
     collected_objects.push_back(this);
+    for (Object* children : getChildrens()){
+        children->collectObjects(collected_objects);
+    }
 }
 
 void Object::drawSelect(QPainter& painter) const{
@@ -17,7 +29,7 @@ void Object::drawSelect(QPainter& painter) const{
     }
 
     painter.save();
-    painter.setPen(QPen(Qt::yellow, 5 , Qt::SolidLine));
+    painter.setPen(QPen(select_color, 5 , Qt::SolidLine));
     painter.setBrush(Qt::NoBrush);
     painter.drawRect(size.adjusted(-2, -2, 2, 2));
     painter.setPen(QPen(QColor(45, 90, 180), 1));
@@ -43,12 +55,17 @@ bool Object::borderCrossed(const QRectF& size, const QRectF& borders) const{
     return (!borders.contains(size));
 }
 
+bool Object::canMove(const QPointF& d, const QRectF& borders) const{
+    const QRectF new_size = size.translated(d);
+    return !getArrowPoints() && new_size.left() >= borders.left() && new_size.top() >= borders.top()
+        && new_size.right() <= borders.right() && new_size.bottom() <= borders.bottom();
+}
+
 bool Object::move(int d_width, int d_height, const QRectF& borders){
-    QRectF new_size = size.translated(d_width, d_height);
-    if (borderCrossed(new_size, borders)){
+    if (!canMove(QPointF(d_width, d_height), borders)){
         return false;
     }
-    size = new_size;
+    setSize(size.translated(d_width, d_height));
     return true;
 }
 
