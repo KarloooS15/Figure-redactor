@@ -1,4 +1,5 @@
 #pragma once
+#include <QUuid>
 #include <vector>
 
 class Container;
@@ -7,7 +8,7 @@ class Object;
 class SelectCollector{
 private:
     Container& state;
-    std::vector<Object*> prev_selections;
+    std::vector<QUuid> prev_selections;
 
 public:
     explicit SelectCollector(Container& state):

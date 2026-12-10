@@ -43,10 +43,12 @@ set(PROJECT_SOURCES
         statebuffer.cpp
         stateindex.h
         stateindex.cpp
-        stateoperator.h
-        stateoperator.cpp
+        clipboard.h
+        clipboard.cpp
         tree.h
         tree.cpp
+        propertypanel.h
+        propertypanel.cpp
         commands/command.h
         commands/history.h
         commands/history.cpp
@@ -82,6 +84,16 @@ set(PROJECT_SOURCES
         commands/load.cpp
         commands/save.h
         commands/save.cpp
+        commands/copy.h
+        commands/copy.cpp
+        commands/createarrow.h
+        commands/createarrow.cpp
+        commands/cut.h
+        commands/cut.cpp
+        commands/paste.h
+        commands/paste.cpp
+        commands/setproperty.h
+        commands/setproperty.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

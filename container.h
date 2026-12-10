@@ -51,7 +51,7 @@ public:
 
     bool moveObjects(int d_x, int d_y, const QRectF& borders);
     bool moveObjectsVector(const std::vector<Object*>& objects_vector, const QPointF& d, const QRectF& borders);
-    std::vector<Object*> collectMovedObjects(const std::vector<Object*>& objects_vector) const;
+    std::vector<Object*> collectMovedObjects(const std::vector<Object*>& source_objects) const;
     void resizeObjects(int d_width, int d_height, const QRectF& borders);
     void setSelectColor(const QColor& select_color);
     

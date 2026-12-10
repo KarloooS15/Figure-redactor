@@ -1,6 +1,6 @@
 #include "geometryobject.h"
 
-QRectF GeometryObject::sizeDimension(qreal new_value, Qt::Orientation dimension) const{
+QRectF GeometryObject::getPropertyResize(qreal new_value, Qt::Orientation dimension) const{
     QSizeF dimensions = size.size();
     if (haveConstraint()){
         dimensions = QSizeF(new_value, new_value);

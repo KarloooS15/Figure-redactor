@@ -2,6 +2,7 @@
 #include "tools.h"
 #include <QWidget>
 #include <QRectF>
+#include <QUuid>
 
 class History;
 class Container;
@@ -11,12 +12,18 @@ class PaintBox: public QWidget{
     Q_OBJECT
 private:
     void updateStateBorders();
+    void updateArrowMessage();
 
     Container& state;
     const Factory& factory;
     History& command_history;
     Tools current_tool = Tools::Choose;
+    QUuid arrow_start;
     
+signals:
+    void arrowToolChanged(bool arrow_tool_flag);
+    void arrowMessageChanged(const QString& new_message);
+
 protected:
     void paintEvent(QPaintEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
@@ -32,7 +39,7 @@ public:
     Tools getTool() const{
         return current_tool;
     }
-
+    void createArrowWithEnd(const QUuid& end_id);
     QRectF getBorders() const;
 };
 

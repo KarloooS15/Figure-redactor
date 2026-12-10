@@ -33,14 +33,14 @@ private:
         setSize(size.translated(0, new_y - get_y())); 
     }
     void setWidth(qreal new_width){ 
-        setSize(sizeDimension(new_width, Qt::Horizontal)); 
+        setSize(getPropertyResize(new_width, Qt::Horizontal)); 
     }
     void setHeight(qreal new_height){ 
-        setSize(sizeDimension(new_height, Qt::Vertical)); 
+        setSize(getPropertyResize(new_height, Qt::Vertical)); 
     }
 
 public:
     using Object::Object;
 
-    QRectF sizeDimension(qreal new_value, Qt::Orientation dimension) const;
+    QRectF getPropertyResize(qreal new_value, Qt::Orientation dimension) const;
 };

@@ -9,7 +9,7 @@ QString Move::getCommandName() const{
 }
 
 bool Move::execute(){
-    for (Object* obj: state.getSelectedObjects()){
+    for (Object* obj: state.collectMovedObjects(state.getSelectedObjects())){
         size.collect(*obj);
     }
     state.moveObjects(d.x(), d.y(), borders);

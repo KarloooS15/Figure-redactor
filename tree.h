@@ -13,53 +13,33 @@ class Tree: public QTreeView, public Observer{
     Q_OBJECT
 
 private:
-    struct node{
+    struct tree_node{
         QUuid node_id;
         QUuid parent_id;
-        bool operator==(const node& other_node) const{ 
-            return (node_id == other_node.node_id && parent_id == other_node.parent_id); 
+        bool operator==(const tree_node& other_node) const{
+            return node_id == other_node.node_id && parent_id == other_node.parent_id;
         }
     };
 
-    void collectNodes(const Object& object, const QUuid& parent_id, std::vector<node>& nodes);
-    void addNode(const Object& object, QStandardItem& parent, const QHash<QUuid, bool>& expansion);
-    void updateLabels(const Object& object);
-    void showSceneSelection();
-    void applyTreeSelection();
-
-    Container& scene;
-    CommandHistory& history;
-    QStandardItemModel items;
-    std::vector<Node> structure;
-    QHash<QUuid, QStandardItem*> rows;
-    bool synchronizing = false;
-
-public:
-    SceneTree(Container& scene, CommandHistory& history, QWidget* parent = nullptr);
-    ~SceneTree() override;
-    void sceneUpdated(const Container& scene) override;
-    void setArrowPicking(bool enabled);
+    void collectNodes(const Object& object, const QUuid& parent_id, std::vector<tree_node>& collected_nodes);
+    void addNode(const Object& new_object, QStandardItem& parent_object, const QHash<QUuid, bool>& opened_groups);
+    void updateLabels(const Object& current_object);
+    void showStateSelect();
+    void applySelection();
+    Container& state;
+    History& command_history;
+    QStandardItemModel items_model;
+    std::vector<tree_node> tree_structure;
+    QHash<QUuid, QStandardItem*> tree_nodes_index_array;
+    bool synhron_flag = false;
 
 signals:
-    void arrowEndpointPicked(const QUuid& id);
+    void arrowPointClicked(const QUuid& clicked_id);
 
-private:
-    struct Node {
-        QUuid id;
-        QUuid parent;
-        bool operator==(const Node& other) const { return id == other.id && parent == other.parent; }
-    };
+public:
+    Tree(Container& state, History& command_history, QWidget* parent = nullptr);
+    ~Tree() override;
+    void stateUpdated(const Container& new_state) override;
+    void setArrowPointClicked(bool new_rule);
 
-    void collectNodes(const Object& object, const QUuid& parent, std::vector<Node>& nodes);
-    void addNode(const Object& object, QStandardItem& parent, const QHash<QUuid, bool>& expansion);
-    void updateLabels(const Object& object);
-    void showSceneSelection();
-    void applyTreeSelection();
-
-    Container& scene;
-    CommandHistory& history;
-    QStandardItemModel items;
-    std::vector<Node> structure;
-    QHash<QUuid, QStandardItem*> rows;
-    bool synchronizing = false;
 };

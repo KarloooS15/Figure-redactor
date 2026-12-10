@@ -1,7 +1,6 @@
 #include "figures.h"
 #include "group.h"
 #include "arrow.h"
-
 #include <QBrush>
 #include <QPainter>
 #include <QPainterPath>

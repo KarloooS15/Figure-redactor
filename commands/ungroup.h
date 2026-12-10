@@ -1,22 +1,33 @@
 #pragma once
 #include "command.h"
+#include "selectcollect.h"
+#include <QHash>
+#include <QUuid>
 #include <QRectF>
 #include <memory>
 #include <vector>
 
 class Container;
 class Group;
+class Object;
 
 class Ungroup: public Command{
 private:
     struct ungrouped_group{
-        int position;
+        std::size_t position;
         std::unique_ptr<Group> group;
-        QRectF borders;
-        std::vector<bool> selections;
+        std::size_t childrens_count;
     };
+    struct replaced_arrow{
+        std::size_t position;
+        std::size_t count;
+        std::unique_ptr<Object> original_arrow;
+    };
+    void replaceArrows(const QHash<QUuid, std::vector<QUuid>>& group_childrens);
     Container& state;
+    SelectCollector select_collector;
     std::vector<ungrouped_group> ungrouped_groups;
+    std::vector<replaced_arrow> replaced_arrows;
 
 public:
     explicit Ungroup(Container& state);

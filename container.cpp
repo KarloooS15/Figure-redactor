@@ -236,6 +236,10 @@ bool Container::moveObjects(int d_x, int d_y, const QRectF& borders){
     return moveObjectsVector(getSelectedObjects(), QPointF(d_x, d_y), borders);
 }
 
+std::vector<Object*> Container::collectMovedObjects(const std::vector<Object*>& source_objects) const{
+    return MoveCollector(container).collect(source_objects);
+}
+
 bool Container::moveObjectsVector(const std::vector<Object*>& objects_vector, const QPointF& d, const QRectF& borders){
     if (d.isNull()){
         return false;
