@@ -5,19 +5,12 @@
 #include <QString>
 
 Group::Group():
-    Object({}, Qt::black)
+    GeometryObject({}, Qt::black)
 {}
 
 Group::~Group(){
     for (Object* object: objects){
         delete object;
-    }
-}
-
-void Group::collectObjects(std::vector<Object*>& collected_objects){
-    Object::collectObjects(collected_objects);
-    for (Object* object: objects){
-        object->collectObjects(collected_objects);
     }
 }
 
@@ -39,23 +32,24 @@ void Group::draw(QPainter& painter) const{
     }
 }
 
+QColor Group::getColor() const{
+    if (objects.empty()){
+        return color;
+    }
+    const QColor first_color = objects.front()->getColor();
+    for (const Object* object : objects){
+        if (object->getColor() != first_color){
+            return {};
+        }
+    }
+    return first_color;
+}
+
 void Group::setColor(const QColor& new_color){
     color = new_color;
     for (Object* object: objects){
         object->setColor(new_color);
     }
-}
-
-bool Group::move(int d_x, int d_y, const QRectF& borders){
-    const QRectF new_size = size.translated(d_x, d_y);
-    if (borderCrossed(new_size, borders)){
-        return false;
-    }
-    for (Object* object: objects){
-        object->move(d_x, d_y, borders);
-    }
-    updateBorders();
-    return true;
 }
 
 bool Group::resize(int d_width, int d_height, const QRectF& borders){
@@ -116,7 +110,8 @@ std::vector<Object*> Group::releaseObjects(){
 }
 
 void Group::save(QTextStream& stream) const{
-    stream << getType() << '\n' << objects.size() << '\n';
+    saveCode(stream);
+    stream << objects.size() << '\n';
     for (const Object* object: objects){
         object->save(stream);
     }
@@ -132,7 +127,8 @@ bool Group::load(QTextStream &stream, const Factory& factory){
     load_objects.reserve(static_cast<size_t>(count));
     for (int i=0; i<count; ++i){
         Object* object = factory.readObject(stream);
-        if (!object){
+        if (!object || object->getArrowPoints()){
+            delete object;
             for (Object* element: load_objects){
                 delete element;
             }

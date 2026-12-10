@@ -1,9 +1,10 @@
 #include "history.h"
 #include "command.h"
 #include "mouse.h"
+#include "container.h"
 #include <utility>
 
-History::History(QObject* parent): QObject(parent){}
+History::History(Container& state, QObject* parent): QObject(parent), state(state){}
 History::~History() = default;
 
 bool History::execute(std::unique_ptr<Command> current_command){
@@ -16,7 +17,7 @@ bool History::execute(std::unique_ptr<Command> current_command){
         current_command.release();
         current_mouse_command.reset(mouse_command);
         if (current_mouse_command->execute()){
-            emit stateChanged();
+            containerChanged();
         }
         return true;
     }
@@ -26,7 +27,7 @@ bool History::execute(std::unique_ptr<Command> current_command){
     }
 
     if (completeCommand(std::move(current_command))){
-        emit stateChanged();
+        containerChanged();
     }
     return true;
 }
@@ -35,7 +36,7 @@ bool History::updateMouseCommand(const QPointF& new_position){
     if (!current_mouse_command || !current_mouse_command->move(new_position)){
         return false;
     }
-    emit stateChanged();
+    containerChanged();
     return true;
 }
 
@@ -53,7 +54,7 @@ void History::unexecute(){
     command_history.back()->unexecute();
     command_history.pop_back();
     emit stateUnexecute();
-    emit stateChanged();
+    containerChanged();
     emit historyChanged();
 }
 
@@ -67,6 +68,11 @@ QStringList History::getCommandNames() const{
         titles.append(command->getCommandName());
     }
     return titles;
+}
+
+void History::containerChanged(){
+    state.notifyObservers();
+    emit stateChanged();
 }
 
 bool History::completeCommand(std::unique_ptr<Command> finished_command){

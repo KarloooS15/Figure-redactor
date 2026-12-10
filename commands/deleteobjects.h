@@ -1,5 +1,6 @@
 #pragma once
 #include "command.h"
+#include "selectcollect.h"
 #include <memory>
 #include <vector>
 
@@ -9,11 +10,12 @@ class Object;
 class DeleteObjects: public Command{
 private:
     struct deleted_object{
-        int pos;
+        std::size_t pos;
         std::unique_ptr<Object> object;
     };
 
     Container& state;
+    SelectCollector collector;
     std::vector<deleted_object> deleted_objects;
 
 public:

@@ -1,6 +1,5 @@
 #include "sizecollect.h"
 #include "objects.h"
-#include <algorithm>
 
 void SizeCollector::collect(Object& object){
     std::vector<Object*> object_sizes;
